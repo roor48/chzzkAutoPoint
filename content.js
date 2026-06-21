@@ -1,11 +1,17 @@
 function clickButton() {
-    const btn = document.querySelector('div[class*="live_chatting_power_container__"] button');
-    if (btn && !btn.disabled) {
-        console.log('통나무 파워 클릭');
-        btn.click();
-        
-        remain_time = 3600; // 클릭 후 남은 시간 초기화
+    const areaContainers = document.querySelectorAll('#aside-chatting > div[class^="_area_"] > div[class^="_container_"]');
+    if (areaContainers.length < 2) {
+        return;
     }
+    
+    const btn = areaContainers[0]?.querySelector('button');
+    if (!btn || btn.disabled) {
+        return;
+    }
+
+    btn.click();
+    remain_time = 3600; // 클릭 후 남은 시간 초기화
+    console.log('통나무 파워 클릭');
 }
 
 function updateTimer() {
@@ -15,18 +21,20 @@ function updateTimer() {
         return;
     }
     
-    const brotherDiv = document.querySelector('div[class*="live_chatting_input_tools__"] div');
-    if (!brotherDiv) {
+    const toolsDiv = document.querySelector('#aside-chatting > div[class^="_area_"] > div[class^="_tools_"]');
+    if (!toolsDiv) {
         remain_time = 3600;
         return;
     }
     
-    remainSpan = Array.from(brotherDiv.parentElement.children).find(el => el.className === "point_remain_time");
+    remainSpan = toolsDiv.querySelector(".point_remain_time");
 
     if (!remainSpan) {
         remainSpan = document.createElement("span");
         remainSpan.className = "point_remain_time";
-        brotherDiv.after(remainSpan);
+        remainSpan.style.paddingLeft = "10px";
+
+        toolsDiv.querySelector('div[class^="_donation_"]').after(remainSpan);
     }
     
     remain_time--;
@@ -36,30 +44,9 @@ function updateTimer() {
     remainSpan.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-function fixedRate(callback, interval) {
-    let nextTime = Date.now();
-    
-    function tick() {
-        const now = Date.now();
-        // 다음 실행 시간 예약
-        nextTime += interval;
-        
-        // 콜백 실행
-        callback();
-        
-        // 보정된 다음 실행 시간까지 대기
-        setTimeout(tick, Math.max(0, nextTime - Date.now()));
-    }
-    
-    // 첫 실행 예약
-    nextTime += interval;
-    setTimeout(tick, interval);
-}
-
 let remain_time = 3600; // 60분
-let remainSpan = null;
 
 setInterval(clickButton, 5000);
-fixedRate(updateTimer, 1000);
+setInterval(updateTimer, 1000);
 
 console.log('통나무 포인트 자동 클릭 스크립트가 실행되었습니다.');
