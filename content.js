@@ -4,7 +4,16 @@ function clickButton() {
         return;
     }
     
-    const btn = areaContainers[0]?.querySelector('button');
+    const btn = [...areaContainers[0].querySelectorAll(':scope > button')]
+        .find(button => {
+        const classes = [...button.classList];
+
+        return !classes.some(c =>
+            c.startsWith('_setting_button_') ||
+            c.startsWith('_container_vgt54_')
+        );
+    });
+
     if (!btn || btn.disabled) {
         return;
     }
@@ -24,6 +33,7 @@ function updateTimer() {
     const toolsDiv = document.querySelector('#aside-chatting > div[class^="_area_"] > div[class^="_tools_"]');
     if (!toolsDiv) {
         remain_time = 3600;
+        console.error('tools를 찾지 못했습니다.');
         return;
     }
     
